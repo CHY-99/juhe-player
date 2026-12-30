@@ -991,6 +991,68 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   #topBar,#centerCtrl,#hud,.pop#settingsPop.open{transition:none;animation:none}
 }
+/* ===== v1.3.1 全屏干净界面（爱奇艺 / 优酷式）=====
+   全屏时画面中间不放任何按钮：取消中央快进/暂停大按钮组，
+   快进快退只靠左右拖动，暂停靠底栏小播放键；顶/底栏渐变克制收拢。
+   非全屏竖屏播放页保持原样（中央按钮组恢复显示）。 */
+#win.webfull #centerCtrl,#win:fullscreen #centerCtrl{display:none!important}
+#btnTopSub{display:none}
+#btnTopSub.on{color:#ff6b63}
+#win.webfull #topBar,#win:fullscreen #topBar{
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 26px
+          max(14px,env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.28) 58%,transparent)}
+#win.webfull.rotated #topBar{padding-top:10px;
+  padding-left:max(14px,env(safe-area-inset-top,0px));
+  padding-right:max(14px,env(safe-area-inset-bottom,0px))}
+#win.webfull #btnTopSub,#win:fullscreen #btnTopSub{display:inline-flex}
+#win.webfull #srcBadge,#win:fullscreen #srcBadge{display:none!important}
+#win.webfull #controls,#win:fullscreen #controls{
+  padding:36px max(14px,env(safe-area-inset-right,0px))
+          max(8px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))
+          max(14px,env(safe-area-inset-left,0px));
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.42) 40%,rgba(0,0,0,.88))}
+#win.webfull.rotated #controls{padding-bottom:8px;
+  padding-left:max(14px,env(safe-area-inset-top,0px));
+  padding-right:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+/* 全屏底栏只留：小播放键 / 时间 / 下一集 / 选集 / 倍速 / 比例 / 锁屏 / 退出全屏 */
+#win.webfull #btnPrev,#win:fullscreen #btnPrev,
+#win.webfull #btnShot,#win:fullscreen #btnShot,
+#win.webfull .vol,#win:fullscreen .vol,
+#win.webfull #btnSubCtrl,#win:fullscreen #btnSubCtrl,
+#win.webfull #btnList,#win:fullscreen #btnList,
+#win.webfull #btnSettings,#win:fullscreen #btnSettings,
+#win.webfull #btnPip,#win:fullscreen #btnPip,
+#win.webfull #btnWebFull,#win:fullscreen #btnWebFull{display:none!important}
+#win.webfull #btnLock,#win:fullscreen #btnLock,
+#win.webfull #btnFit,#win:fullscreen #btnFit,
+#win.webfull #btnNext,#win:fullscreen #btnNext{display:inline-grid!important}
+#win.webfull #btnFull,#win:fullscreen #btnFull{background:transparent}
+/* 选集只留底栏一处，顶栏不重复（爱奇艺/优酷式） */
+#win.webfull #btnTopEps,#win:fullscreen #btnTopEps{display:none!important}
+#win.webfull .cbtn,#win:fullscreen .cbtn{background:transparent!important}
+#win.webfull .cbtn:hover,#win:fullscreen .cbtn:hover{background:rgba(255,255,255,.14)}
+#win.webfull #btnFull:hover,#win:fullscreen #btnFull:hover{background:rgba(255,255,255,.14)}
+/* 拖动 seek 预览移到上方，不遮画面中央 */
+#win.webfull #seekOverlay,#win:fullscreen #seekOverlay{
+  place-items:start center;padding-top:calc(66px + env(safe-area-inset-top,0px))}
+#win.webfull.rotated #seekOverlay{padding-top:56px}
+#win.webfull #seekOverlay .box,#win:fullscreen #seekOverlay .box{
+  background:rgba(8,8,12,.72);border-radius:12px;padding:10px 18px;min-width:172px}
+#win.webfull #seekOverlay .target,#win:fullscreen #seekOverlay .target{font-size:22px}
+#win.webfull #seekOverlay .hint,#win:fullscreen #seekOverlay .hint{display:none}
+/* 横屏矮屏播放页已是铺满状态，同样按全屏干净界面处理 */
+@media(orientation:landscape) and (max-height:520px){
+  #page-player.on #centerCtrl{display:none!important}
+  #page-player.on #btnTopSub{display:inline-flex}
+  #page-player.on #srcBadge{display:none!important}
+  #page-player.on #btnPrev,#page-player.on #btnShot,#page-player.on .vol,
+  #page-player.on #btnSubCtrl,#page-player.on #btnList,#page-player.on #btnTopEps,
+  #page-player.on #btnSettings,#page-player.on #btnPip{display:none!important}
+  #page-player.on .cbtn{background:transparent!important}
+  #page-player.on #seekOverlay{place-items:start center;padding-top:60px}
+  #page-player.on #seekOverlay .hint{display:none}
+}
 </style>
 </head>
 <body class="no-source">
@@ -1199,7 +1261,7 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
       <div id="videoWrap">
         <video id="video" preload="metadata" playsinline></video>
         <div id="emptyPlay"><div><div class="disc"><svg><use href="#i-play"/></svg></div><p>搜一部片子或选一个频道开始播放<small>点下方「+ 添加订阅源」导入你自己的配置，或打开本机视频</small></p></div></div>
-        <div id="gesture" aria-label="视频画面：单击显隐控件，双击左右快退快进10秒，左右拖动每格快进快退15秒，长按2倍速，左侧上下滑调亮度，右侧上下滑调音量"></div>
+        <div id="gesture" aria-label="视频画面：单击显隐控件，全屏时左右拖动快进快退、左侧上下滑调亮度、右侧上下滑调音量、长按2倍速；非全屏双击左右快退快进10秒"></div>
         <div class="ripple left" id="rippleL">« 10秒</div>
         <div class="ripple right" id="rippleR">10秒 »</div>
         <div id="topBar">
@@ -1210,6 +1272,7 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
           <span class="spacer"></span>
           <button class="tbar-btn tbar-text" id="btnTopEps" type="button" title="选集" aria-label="打开选集">
             <svg><use href="#i-list"/></svg><span>选集</span></button>
+          <button class="tbar-btn tbar-text" id="btnTopSub" type="button" title="字幕开关" aria-label="字幕开关"><span>字幕</span></button>
           <button class="tbar-btn" id="btnTopMore" type="button" title="更多设置" aria-label="打开播放设置"><svg><use href="#i-gear"/></svg></button>
         </div>
         <div id="centerCtrl">
@@ -1246,7 +1309,7 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
           <div class="delta" id="seekDelta">+0秒</div>
           <div class="target" id="seekTarget">00:00</div>
           <div class="track"><div class="fill" id="seekFill"></div></div>
-          <div class="hint">每拖一格 15 秒 · 松手跳到这里</div>
+          <div class="hint">松手跳到这里</div>
         </div></div>
         <div id="rateBadge">2.0x 快进中 · 松手恢复</div>
         <div id="toast" role="status"></div>
@@ -1330,7 +1393,7 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
               <button class="chip on" type="button" id="fsWebChip">网页全屏（默认）</button>
               <button class="chip" type="button" id="fsNativeChip">系统原生全屏</button>
             </div>
-            <p class="note">网页全屏铺满屏幕并保留拖动快进、双击、长按倍速等全部手势，竖屏会自动横过来；系统原生全屏会跳到系统播放器，手势和自定义界面都没有。点「系统原生全屏」会立即切换过去。</p>
+            <p class="note">网页全屏铺满屏幕，画面中间没有按钮，左右拖动快进快退、左滑亮度、右滑音量、长按倍速，竖屏会自动横过来；系统原生全屏会跳到系统播放器，手势和自定义界面都没有。点「系统原生全屏」会立即切换过去。</p>
           </div>
           <div class="sec"><span>其他</span>
             <div class="setrow"><span class="grow">自动连播下一集</span>
@@ -1500,12 +1563,13 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
       </ul>
     </section>
     <section>
-      <h2>手势（B站 / YouTube 式）</h2>
+      <h2>手势（爱奇艺 / 优酷式）</h2>
       <ul>
-        <li><b>双击左/右半屏</b>快退 / 快进 10 秒</li>
-        <li><b>左右拖动画面</b>每拖一格快进 / 快退 15 秒，拖得越远跳得越多（+15、+30、+45…），中央显示累计秒数和目标时间，松手跳过去</li>
+        <li><b>全屏时画面中间没有按钮</b>：快进/快退只靠左右拖动，暂停点底栏小播放键，单击屏幕显隐顶/底栏</li>
+        <li><b>左右拖动画面</b>快进 / 快退，上方显示秒数和目标时间，松手跳过去；小幅拖动精细、大幅拖动快速</li>
         <li><b>长按画面</b>临时 2 倍速，松手恢复</li>
         <li><b>右侧上下滑</b>调音量，<b>左侧上下滑</b>调亮度</li>
+        <li>非全屏时双击左/右半屏快退 / 快进 10 秒，中央按钮组也会恢复</li>
         <li>进度条可拖拽，气泡显示时间，浅色段是已缓冲</li>
       </ul>
     </section>
@@ -1515,7 +1579,7 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
         <li><kbd>空格</kbd>播放/暂停 <kbd>←</kbd><kbd>→</kbd>快退/快进5秒</li>
         <li><kbd>↑</kbd><kbd>↓</kbd>音量 <kbd>F</kbd>全屏 <kbd>W</kbd>网页全屏</li>
         <li><kbd>M</kbd>静音 <kbd>P</kbd>画中画 <kbd>L</kbd>锁屏 <kbd>Esc</kbd>退出</li>
-        <li><b>手机全屏</b>点控制条右下角的全屏按钮：默认网页全屏，竖屏自动旋转横屏，画面<b>填充铺满整个屏幕、无黑边</b>（含刘海区域），控件悬浮在画面上自动隐藏，拖动快进、双击、长按倍速等手势全都保留，不跳系统播放器；点右上角「退出全屏」退出。想用系统原生全屏，在设置里手动选</li>
+        <li><b>手机全屏</b>点控制条右下角的全屏按钮：默认网页全屏，竖屏自动旋转横屏，画面<b>填充铺满整个屏幕、无黑边</b>（含刘海区域），顶/底栏悬浮在画面上自动隐藏，画面中间没有按钮，左右拖动快进快退、左滑亮度、右滑音量、长按倍速，不跳系统播放器；点底栏右下角退出全屏。想用系统原生全屏，在设置里手动选</li>
         <li><b>画面比例</b>全屏默认「填充」（等比放大裁切铺满）；点控制条「填充」按钮或在设置里可切换<b>填充 / 适应</b>（完整画面留黑边）<b>/ 拉伸</b>（变形铺满）</li>
         <li>设置里有倍速、画面比例、字幕、跳片头/片尾、记忆进度</li>
         <li>相机按钮截图；列表按钮选集，支持多文件成列表</li>
@@ -1688,7 +1752,7 @@ function setMode(m){
     $("speedMenu").classList.remove("open");
     setRect(miniRect(),true);toast("悬浮小窗 · 拖标题栏可移动，双击恢复大窗")}
   else if(m==="max"){var s=stageRect();setRect({l:8,t:8,w:s.w-16,h:s.h-16},true)}
-  else if(m==="webfull"){toast(isRotated()?"已横屏铺满、无黑边 · 手势都在，把手机横过来，右上角退出":"已铺满屏幕、无黑边 · 手势都在，点右上角「退出全屏」退出")}
+  else if(m==="webfull"){toast(isRotated()?"已横屏铺满 · 把手机横过来，左右拖动快进退":"已铺满屏幕 · 左右拖动快进退，左滑亮度、右滑音量")}
   else setRect(savedRect||defaultRect(),true);
   if(typeof syncFullBtn==="function")syncFullBtn();
   pokeControls();
@@ -1922,7 +1986,7 @@ function pokeControls(){
     if(!video.paused&&!nativeActive&&!isFloatingMini()&&!$("settingsPop").classList.contains("open")&&
        !$("speedMenu").classList.contains("open")&&!$("playlist").classList.contains("open")&&!scrubbing)
       win.classList.add("hide-ctrl");
-  },2800);
+  },3000);
 }
 var lastMousePos=null;
 win.addEventListener("pointermove",function(e){
@@ -1934,6 +1998,15 @@ win.addEventListener("pointermove",function(e){
 win.addEventListener("pointerdown",function(e){if(e.target!==gesture)pokeControls()});
 
 /* ---------- gestures ---------- */
+/* 全屏干净界面判定：网页全屏 / 容器全屏 / 横屏矮屏铺满播放页。
+   全屏时中央无按钮、双击不 seek、拖动 seek 按比例封顶、左40%亮度右40%音量；
+   非全屏保持原有双击 ±10 秒与中央按钮组。 */
+function isFsClean(){
+  if(mode==="webfull"||document.fullscreenElement||document.webkitFullscreenElement)return true;
+  var pp=document.getElementById("page-player");
+  return !!(pp&&pp.classList.contains("on")&&window.matchMedia&&
+    matchMedia("(orientation: landscape) and (max-height: 520px)").matches);
+}
 var g=null,lastTap=null,tapTimer=null;
 function ripple(side,txt){
   var el=side==="left"?$("rippleL"):$("rippleR");
@@ -1979,25 +2052,49 @@ gesture.addEventListener("pointermove",function(e){
      先把手指位移换算回播放器自身的横/纵轴，手势方向才跟画面一致。 */
   var dx=isRotated()?rawDy:rawDx, dy=isRotated()?-rawDx:rawDy;
   if(!g.mode){
-    if(Math.abs(dx)<14&&Math.abs(dy)<14)return;
+    var adx=Math.abs(dx),ady=Math.abs(dy);
+    if(adx<14&&ady<14)return;
+    /* 方向判定防冲突：先分清横/竖再锁定，斜拖未分清时等位移更大再判 */
+    if(adx<=ady*1.2&&ady<=adx*1.2&&Math.max(adx,ady)<38)return;
     clearTimeout(g.timer);
     if(g.long){g.mode="longmove";return}
     var gr=gesture.getBoundingClientRect();
     var visualRatio=isRotated()?(g.y-gr.top)/gr.height:(g.x-gr.left)/gr.width;
-    g.mode=Math.abs(dx)>=Math.abs(dy)?"seek":(visualRatio<0.5?"bright":"vol");
+    if(adx>ady){
+      g.mode="seek";
+    }else if(isFsClean()){
+      /* 全屏：左 40% 亮度、右 40% 音量，中间竖滑不触发，防误触 */
+      g.mode=visualRatio<0.4?"bright":(visualRatio>0.6?"vol":"none");
+    }else{
+      g.mode=visualRatio<0.5?"bright":"vol";
+    }
   }
   if(g.mode==="seek"&&video.duration&&!isLiveItem(items[cur])){
-    /* 拖动快进/快退：每拖过一格（60px）跳 15 秒，拖得越远累计越多 */
-    var steps=Math.round(dx/60);
-    var target=clamp(g.startT+steps*15,0,video.duration);
-    g.target=target;
-    var d=Math.round(target-g.startT); /* 到头/到尾时显示实际能跳的秒数 */
-    g.seekDelta=d;
-    if(steps!==g.seekSteps){
-      g.seekSteps=steps;
-      if(steps!==0&&navigator.vibrate)navigator.vibrate(8);
+    var target,d;
+    if(isFsClean()){
+      /* 全屏拖动 seek（爱奇艺/优酷式）：按时长比例、单次封顶，
+         非线性曲线让小幅拖动精细、大幅拖动快速，不一拖跳几分钟。
+         满屏拖动上限 = clamp(时长*25%, 60秒, 180秒)。 */
+      var gw=isRotated()?gesture.getBoundingClientRect().height:gesture.getBoundingClientRect().width;
+      var span=clamp(video.duration*0.25,60,180);
+      var frac=clamp(Math.abs(dx)/Math.max(gw,1),0,1);
+      var delta=(dx<0?-1:1)*span*Math.pow(frac,1.35);
+      target=clamp(g.startT+delta,0,video.duration);
+      d=Math.round(target-g.startT);
+      if(d!==g.seekDelta&&d!==0&&navigator.vibrate)navigator.vibrate(6);
+    }else{
+      /* 非全屏：每拖过一格（60px）跳 15 秒 */
+      var steps=Math.round(dx/60);
+      target=clamp(g.startT+steps*15,0,video.duration);
+      d=Math.round(target-g.startT);
+      if(steps!==g.seekSteps){
+        g.seekSteps=steps;
+        if(steps!==0&&navigator.vibrate)navigator.vibrate(8);
+      }
     }
-    $("seekDelta").textContent=d>0?("快进 +"+d+"秒 »"):d<0?("« 快退 "+d+"秒"):"左右拖动 · 每格 15 秒";
+    g.target=target;
+    g.seekDelta=d;
+    $("seekDelta").textContent=d>0?("快进 +"+d+"秒 »"):d<0?("« 快退 "+d+"秒"):"左右拖动快进 / 快退";
     $("seekTarget").textContent=fmt(target)+" / "+fmt(video.duration);
     $("seekFill").style.width=(target/video.duration*100)+"%";
     $("seekOverlay").classList.add("show");
@@ -2023,12 +2120,21 @@ function endGesture(e,cancelled){
   if(cancelled||wasLong||modeG){
     if(modeG==="seek"&&target!=null&&!cancelled&&seekDelta!==0){
       video.currentTime=target;updateProgress(target);
-      ripple(seekDelta<0?"left":"right",
+      /* 全屏拖动后不再叠加左右波纹，画面保持干净 */
+      if(!isFsClean())ripple(seekDelta<0?"left":"right",
         seekDelta<0?("« "+seekDelta+"秒"):("+"+seekDelta+"秒 »"));
     }else if(modeG==="seek")updateProgress();
     return;
   }
   if(dt<350&&dist<14){
+    if(isFsClean()){
+      /* 全屏：单击立即显隐顶/底栏，双击不 seek、不暂停；
+         暂停时底栏常显（靠底栏小播放键恢复），单击不隐藏。 */
+      clearTimeout(tapTimer);lastTap=null;
+      if(video.paused||win.classList.contains("hide-ctrl"))pokeControls();
+      else{win.classList.add("hide-ctrl");clearTimeout(hideTimer)}
+      return;
+    }
     var rect=gesture.getBoundingClientRect();
     /* 旋转时视觉左半屏在视口上半边 */
     var side=(isRotated()?y<rect.top+rect.height/2:x<rect.left+rect.width/2)?"left":"right";
@@ -2036,14 +2142,14 @@ function endGesture(e,cancelled){
     if(lastTap&&now-lastTap.t<320&&lastTap.side===side){
       clearTimeout(tapTimer);lastTap=null;seekBy(side==="left"?-10:10);pokeControls();
     }else{
-      /* 单击只显隐控件（主流做法），播放/暂停走中央大按钮，避免打架 */
+      /* 非全屏单击只显隐控件，播放/暂停走中央大按钮，避免打架 */
       var wasHidden=win.classList.contains("hide-ctrl");
       lastTap={t:now,side:side};
       clearTimeout(tapTimer);
       if(wasHidden)pokeControls();
       tapTimer=setTimeout(function(){
         lastTap=null;
-        if(!wasHidden&&!nativeActive){
+        if(!wasHidden&&!nativeActive&&!video.paused){
           win.classList.add("hide-ctrl");clearTimeout(hideTimer);
         }
       },280);
@@ -2320,7 +2426,7 @@ $("subInput").addEventListener("change",function(){
     var tr=document.createElement("track");tr.kind="subtitles";tr.label=f.name;tr.srclang="zh";
     tr.src=URL.createObjectURL(new Blob([text],{type:"text/vtt"}));
     video.appendChild(tr);
-    $("subToggle").checked=true;$("btnSubCtrl").classList.add("on");savePrefs();
+    $("subToggle").checked=true;$("btnSubCtrl").classList.add("on");$("btnTopSub").classList.add("on");savePrefs();
     setTimeout(function(){if(video.textTracks[0])video.textTracks[0].mode="showing"},60);
     $("subName").textContent=f.name;toast("字幕已加载");
   }).catch(function(){toast("字幕文件读取失败")});
@@ -2328,7 +2434,7 @@ $("subInput").addEventListener("change",function(){
 $("subToggle").addEventListener("change",function(){
   if(!video.textTracks.length){this.checked=false;savePrefs();toast("先加载一个 .srt/.vtt 字幕文件");return}
   video.textTracks[0].mode=this.checked?"showing":"hidden";
-  $("btnSubCtrl").classList.toggle("on",this.checked);
+  $("btnSubCtrl").classList.toggle("on",this.checked);$("btnTopSub").classList.toggle("on",this.checked);
   savePrefs();
   toast(this.checked?"字幕已开启":"字幕已关闭");
 });
@@ -2729,6 +2835,7 @@ $("btnLiveEdge").addEventListener("click",function(){
   }catch(e){toast("暂时回不到直播边缘")}
   pokeControls();
 });
+$("btnTopSub").addEventListener("click",function(e){e.stopPropagation();$("btnSubCtrl").click();pokeControls()});
 $("btnSubCtrl").addEventListener("click",function(e){
   e.stopPropagation();
   if(!video.textTracks.length){
@@ -2848,7 +2955,7 @@ function applyPlayerPrefs(){
   syncPlayModeUI();applyCueSize();
   setBrightness(settings.brightness,false);
   setVolume(prefs.volume==null?0.8:prefs.volume,false);
-  $("btnSubCtrl").classList.toggle("on",!!prefs.subOn);
+  $("btnSubCtrl").classList.toggle("on",!!prefs.subOn);$("btnTopSub").classList.toggle("on",!!prefs.subOn);
   if(items[cur])syncPlayerChrome(items[cur]);
 }
 
