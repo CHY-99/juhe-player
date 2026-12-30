@@ -185,6 +185,9 @@
   #seekOverlay .delta{font-size:15px;color:var(--accent2);font-weight:700}
   #seekOverlay .target{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0 8px}
   #seekOverlay .hint{font-size:12px;color:#9db4cf;margin-top:8px}
+  /* 本次快进秒数变化时气泡轻微跳一下 */
+  #seekOverlay .box.tick{animation:seekTick .16s ease-out}
+  @keyframes seekTick{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
   #seekOverlay .track{height:4px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden}
   #seekOverlay .fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0}
   #rateBadge{position:absolute;top:14px;right:14px;z-index:6;display:none;background:rgba(8,15,26,.85);
@@ -1261,7 +1264,7 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
       <div id="videoWrap">
         <video id="video" preload="metadata" playsinline></video>
         <div id="emptyPlay"><div><div class="disc"><svg><use href="#i-play"/></svg></div><p>搜一部片子或选一个频道开始播放<small>点下方「+ 添加订阅源」导入你自己的配置，或打开本机视频</small></p></div></div>
-        <div id="gesture" aria-label="视频画面：单击显隐控件，全屏时左右拖动快进快退、左侧上下滑调亮度、右侧上下滑调音量、长按2倍速；非全屏双击左右快退快进10秒"></div>
+        <div id="gesture" aria-label="视频画面：单击显隐控件，左右滑动一次快进或快退5到10秒、左侧上下滑调亮度、右侧上下滑调音量、长按2倍速；非全屏双击左右快退快进10秒"></div>
         <div class="ripple left" id="rippleL">« 10秒</div>
         <div class="ripple right" id="rippleR">10秒 »</div>
         <div id="topBar">
@@ -1303,13 +1306,13 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
           <button class="mini-btn2" id="btnMiniExpand" type="button" title="回到播放页" aria-label="回到播放页"><svg><use href="#i-max"/></svg></button>
           <button class="mini-btn2" id="btnMiniClose" type="button" title="关闭小窗并停止播放" aria-label="关闭迷你播放器"><svg><use href="#i-close"/></svg></button>
         </div>
-        <div id="bigPlay"><div class="disc"><svg><use href="#i-play"/></svg></div><div class="cap">点画面播放 · 左右拖动快进/快退 15秒/格</div></div>
+        <div id="bigPlay"><div class="disc"><svg><use href="#i-play"/></svg></div><div class="cap">点画面播放 · 左右滑动一次快进/快退 5-10秒</div></div>
         <div id="spinner"><div class="ring"></div></div>
         <div id="seekOverlay"><div class="box">
           <div class="delta" id="seekDelta">+0秒</div>
           <div class="target" id="seekTarget">00:00</div>
           <div class="track"><div class="fill" id="seekFill"></div></div>
-          <div class="hint">松手跳到这里</div>
+          <div class="hint">松手跳到这里 · 想再快进就再滑一次</div>
         </div></div>
         <div id="rateBadge">2.0x 快进中 · 松手恢复</div>
         <div id="toast" role="status"></div>
@@ -1566,7 +1569,7 @@ body.no-source #centerCtrl{opacity:0;transform:scale(.96);pointer-events:none}
       <h2>手势（爱奇艺 / 优酷式）</h2>
       <ul>
         <li><b>全屏时画面中间没有按钮</b>：快进/快退只靠左右拖动，暂停点底栏小播放键，单击屏幕显隐顶/底栏</li>
-        <li><b>左右拖动画面</b>快进 / 快退，上方显示秒数和目标时间，松手跳过去；小幅拖动精细、大幅拖动快速</li>
+        <li><b>左右滑动画面</b>一次快进 / 快退：短滑约 5 秒、滑长一点约 10 秒封顶，不松手继续滑也不会再增加，松手跳过去；想再快进就再滑一次</li>
         <li><b>长按画面</b>临时 2 倍速，松手恢复</li>
         <li><b>右侧上下滑</b>调音量，<b>左侧上下滑</b>调亮度</li>
         <li>非全屏时双击左/右半屏快退 / 快进 10 秒，中央按钮组也会恢复</li>
@@ -1999,8 +2002,11 @@ win.addEventListener("pointerdown",function(e){if(e.target!==gesture)pokeControl
 
 /* ---------- gestures ---------- */
 /* 全屏干净界面判定：网页全屏 / 容器全屏 / 横屏矮屏铺满播放页。
-   全屏时中央无按钮、双击不 seek、拖动 seek 按比例封顶、左40%亮度右40%音量；
-   非全屏保持原有双击 ±10 秒与中央按钮组。 */
+   全屏时中央无按钮、双击不 seek、左40%亮度右40%音量；
+   非全屏保持原有双击 ±10 秒与中央按钮组。
+   滑动 seek（全屏与竖屏统一）：一次横滑 = 一次快进/快退，短滑 5 秒、
+   滑得越长秒数越大、10 秒封顶，不松手继续滑不再增加，松手跳转，
+   想再快进就再滑一次；目标钳制在 [0, 时长]。 */
 function isFsClean(){
   if(mode==="webfull"||document.fullscreenElement||document.webkitFullscreenElement)return true;
   var pp=document.getElementById("page-player");
@@ -2028,7 +2034,8 @@ gesture.addEventListener("pointerdown",function(e){
     return;
   }
   g={x:e.clientX,y:e.clientY,t:Date.now(),mode:null,startT:video.currentTime,
-     startVol:video.volume,startBright:settings.brightness,long:false,prevRate:video.playbackRate};
+     startVol:video.volume,startBright:settings.brightness,long:false,prevRate:video.playbackRate,
+     seekDelta:0,target:null};
   g.timer=setTimeout(function(){
     if(g&&!g.mode&&!video.paused&&!isLiveItem(items[cur])){
       g.long=true;video.playbackRate=2;$("rateBadge").classList.add("show");
@@ -2062,6 +2069,7 @@ gesture.addEventListener("pointermove",function(e){
     var visualRatio=isRotated()?(g.y-gr.top)/gr.height:(g.x-gr.left)/gr.width;
     if(adx>ady){
       g.mode="seek";
+      if(isLiveItem(items[cur]))toast("直播不能快进快退 · 点「回直播」到最新位置");
     }else if(isFsClean()){
       /* 全屏：左 40% 亮度、右 40% 音量，中间竖滑不触发，防误触 */
       g.mode=visualRatio<0.4?"bright":(visualRatio>0.6?"vol":"none");
@@ -2070,31 +2078,25 @@ gesture.addEventListener("pointermove",function(e){
     }
   }
   if(g.mode==="seek"&&video.duration&&!isLiveItem(items[cur])){
-    var target,d;
-    if(isFsClean()){
-      /* 全屏拖动 seek（爱奇艺/优酷式）：按时长比例、单次封顶，
-         非线性曲线让小幅拖动精细、大幅拖动快速，不一拖跳几分钟。
-         满屏拖动上限 = clamp(时长*25%, 60秒, 180秒)。 */
-      var gw=isRotated()?gesture.getBoundingClientRect().height:gesture.getBoundingClientRect().width;
-      var span=clamp(video.duration*0.25,60,180);
-      var frac=clamp(Math.abs(dx)/Math.max(gw,1),0,1);
-      var delta=(dx<0?-1:1)*span*Math.pow(frac,1.35);
-      target=clamp(g.startT+delta,0,video.duration);
-      d=Math.round(target-g.startT);
-      if(d!==g.seekDelta&&d!==0&&navigator.vibrate)navigator.vibrate(6);
-    }else{
-      /* 非全屏：每拖过一格（60px）跳 15 秒 */
-      var steps=Math.round(dx/60);
-      target=clamp(g.startT+steps*15,0,video.duration);
-      d=Math.round(target-g.startT);
-      if(steps!==g.seekSteps){
-        g.seekSteps=steps;
-        if(steps!==0&&navigator.vibrate)navigator.vibrate(8);
-      }
+    /* 一次横滑 = 一次快进/快退：滑动距离 ≤40px 为 5 秒，之后每多滑
+       24px 多 1 秒，160px 起 10 秒封顶；不松手继续滑不再增加，
+       滑回起点附近则取消（0 秒），反方向滑改为反方向。松手才跳转。 */
+    var adx2=Math.abs(dx);
+    var mag=adx2<20?0:clamp(Math.round(5+(adx2-40)/24),5,10);
+    var want=(dx<0?-1:1)*mag;
+    var target=clamp(g.startT+want,0,video.duration);
+    var d=Math.round(target-g.startT);
+    if(d!==g.seekDelta){
+      if(d!==0&&navigator.vibrate)navigator.vibrate(6);
+      var box=$("seekOverlay").querySelector(".box");
+      if(box){box.classList.remove("tick");void box.offsetWidth;box.classList.add("tick")}
     }
     g.target=target;
     g.seekDelta=d;
-    $("seekDelta").textContent=d>0?("快进 +"+d+"秒 »"):d<0?("« 快退 "+d+"秒"):"左右拖动快进 / 快退";
+    var label=d>0?("快进 +"+d+"秒 »"):d<0?("快退 "+d+"秒 «"):"左右滑动快进 / 快退 5-10秒";
+    if(want>0&&target>=video.duration)label+=" · 已到结尾";
+    else if(want<0&&target<=0)label+=" · 已到开头";
+    $("seekDelta").textContent=label;
     $("seekTarget").textContent=fmt(target)+" / "+fmt(video.duration);
     $("seekFill").style.width=(target/video.duration*100)+"%";
     $("seekOverlay").classList.add("show");
